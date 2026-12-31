@@ -151,3 +151,16 @@ node scripts/copy-chrome.mjs --out path/to/project/chrome --readonly  # 只读�
 
 - 采用**源码可用许可（含主体排除条款）**，详见 [../LICENSE](../LICENSE)。
 - 第三方组件与截图免责声明详见 [../NOTICE.md](../NOTICE.md)。
+
+## 相关 AI Agent Skills
+
+| 仓库 | 用途 |
+| --- | --- |
+| [html-ppt-editor](https://github.com/IcarusYe12138/html-ppt-editor) | 通用 Material 3 Expressive HTML 演示预览 HUD、可视化编辑器、15 语系/RTL 与矢量 PDF 导出 |
+| [corporate-writing-skills](https://github.com/IcarusYe12138/corporate-writing-skills) | 企业传播与公关写作套件：利益相关者分析、8 类文体、卫报体例与中英去 AI 腔 |
+| [latex-cv](https://github.com/IcarusYe12138/latex-cv) | 预制 XeLaTeX 简历模板与 Agent 工作流：迭代打磨、控页数并交付可投递 PDF |
+| [portfolio-site-kit](https://github.com/IcarusYe12138/portfolio-site-kit) | 零构建三语（EN / 简中 / 繁中）个人作品集静态站方法论，兼顾海外与内地可达 |
+| [html-research-dashboard](https://github.com/IcarusYe12138/html-research-dashboard) | 单文件零依赖 HTML 决策仪表盘与调研报告（Linear、Apple/Kimi、报刊风） |
+| [polyu-course-site](https://github.com/IcarusYe12138/polyu-course-site) | 非官方理大（PolyU）学生工具：将课程大纲与作业要求转为双语单文件 HTML 网页 |
+| [apa7-citation](https://github.com/IcarusYe12138/apa7-citation) | 完整 APA 第 7 版引用、参考文献列表、悬挂缩进与 APA 6→7 规则 |
+| [codex-transcript](https://github.com/IcarusYe12138/codex-transcript) | 将 Codex CLI JSONL 会话导出为双语单文件 HTML 审计记录（自动脱敏） |
