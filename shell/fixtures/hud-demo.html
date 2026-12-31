@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck HUD · 简易模式模板</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../simple/deck-chrome.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1017; overflow: hidden; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  #stage { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; overflow: hidden; background: #fff; transition: transform .45s cubic-bezier(.2, 0, 0, 1); }
+  #track { display: flex; width: max-content; height: 540px; transition: transform .5s cubic-bezier(.22, .8, .24, 1); }
+  html.low-power #stage, html.low-power #track { transition: none; }
+  .slide { flex: 0 0 960px; width: 960px; height: 540px; box-sizing: border-box; padding: 64px 72px; display: flex; flex-direction: column; justify-content: center; }
+  .slide h1 { font-size: 52px; line-height: 1.08; margin: 0 0 16px; letter-spacing: -.02em; }
+  .slide p { font-size: 20px; line-height: 1.5; margin: 0; color: #33455d; }
+  .slide .kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #2251ff; font-weight: 700; margin-bottom: 14px; }
+  .s1 { background: #0b2c8a; color: #fff; } .s1 p { color: #c9d8ff; } .s1 .kicker { color: #8fb5ff; }
+  .s2 { background: #f5f8fb; }
+  .s3 { background: #061f79; color: #fff; } .s3 p { color: #b9c8ee; } .s3 .kicker { color: #7fd3ff; }
+  .s4 { background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="track">
+    <section class="slide s1" data-title="Cover — 封面">
+      <div class="kicker">Deck HUD demo</div>
+      <h1>简易模式 HUD</h1>
+      <p>固定复制 simple-chrome.js 代码包，不根据提示词重写交互。</p>
+    </section>
+    <section class="slide s2" data-title="Overview — 总览里的标题">
+      <div class="kicker">Slide 02</div>
+      <h1>总览缩略图用真实 slide 克隆</h1>
+      <p>每张卡片下方显示 slide 的 data-title 与页码。</p>
+    </section>
+    <section class="slide s3" data-title="Inverse — 深色页">
+      <div class="kicker">Slide 03</div>
+      <h1>chrome 浮在任意底色上</h1>
+      <p>HUD 用固定的深色 surface，不受 slide 配色影响。</p>
+    </section>
+    <section class="slide s4" data-title="Closing — 收尾">
+      <div class="kicker">Slide 04</div>
+      <h1>键盘与鼠标都能操作</h1>
+      <p>← → ↑ ↓ / Space 翻页；O 打开总览；H 同步显示/隐藏整组 Chrome。</p>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+import { mountSimpleChrome } from '../simple/simple-chrome.js';
+
+const stage = document.getElementById('stage');
+const track = document.getElementById('track');
+const slides = [...track.children];
+let index = 0;
+let lowPower = false;
+/* 自测开关：?mode=1 打开 16:9 | Adaptive 分段（默认保持原样不显示） */
+const withMode = new URLSearchParams(location.search).has('mode');
+let mode = 'fixed';
+
+function fit() {
+  const s = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+  stage.style.transform = `translate(${(window.innerWidth - 960 * s) / 2}px, ${(window.innerHeight - 540 * s) / 2}px) scale(${s})`;
+}
+function goTo(n) {
+  index = Math.max(0, Math.min(slides.length - 1, n));
+  track.style.transform = `translateX(${-index * 960}px)`;
+}
+
+const { hud } = mountSimpleChrome({
+  slides,
+  stage,
+  getIndex: () => index,
+  goTo,
+  getLowPower: () => lowPower,
+  setLowPower: (v) => { lowPower = v; document.documentElement.classList.toggle('low-power', v); },
+  ...(withMode ? { getMode: () => mode, setMode: (v) => { mode = v; } } : {}),
+});
+
+fit();
+window.addEventListener('resize', fit);
+</script>
+</body>
+</html>

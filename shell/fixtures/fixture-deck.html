@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML PPT Kit · 最小 fixture deck</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../simple/deck-chrome.css">
+<link rel="stylesheet" href="../simple/deck-pdf-export.css">
+<link rel="stylesheet" href="../editor/deck-editor.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1017; overflow: hidden; }
+  #fk-viewport { position: fixed; inset: 0; overflow: hidden; }
+  #fk-stage { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; overflow: hidden; background: #fff; }
+  #fk-track { display: flex; width: max-content; height: 540px; }
+  .slide { position: relative; flex: 0 0 960px; width: 960px; height: 540px; box-sizing: border-box; padding: 64px 72px; font-family: system-ui, sans-serif; }
+  .slide h1 { margin: 0 0 16px; font-size: 52px; line-height: 1.1; }
+  .slide p { margin: 0; font-size: 20px; line-height: 1.5; color: #33455d; }
+  .slide .kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #2251ff; font-weight: 700; margin-bottom: 14px; }
+  .slide .brand { position: absolute; right: 40px; bottom: 26px; font-size: 12px; color: #7a8699; }
+  .slide .pg { position: absolute; left: 40px; bottom: 26px; font-size: 12px; color: #7a8699; }
+  .s1 { background: #0b2c8a; color: #fff; } .s1 p { color: #c9d8ff; } .s1 .kicker { color: #8fb5ff; }
+  .s2 { background: #f5f8fb; }
+  .s3 { background: #061f79; color: #fff; } .s3 p { color: #b9c8ee; } .s3 .kicker { color: #7fd3ff; }
+  .block { position: absolute; }
+</style>
+</head>
+<body>
+<div id="fk-viewport">
+  <div id="fk-stage">
+    <div id="fk-track">
+      <section class="slide s1" data-title="Cover">
+        <div class="kicker">Fixture deck</div>
+        <h1>Shared chrome, no deck-specific CSS</h1>
+        <p>Three slides, zero H-deck classes.</p>
+        <span class="pg">1</span>
+        <span class="brand">HTML PPT Kit</span>
+      </section>
+      <section class="slide s2" data-title="Two">
+        <div class="kicker">Slide 02</div>
+        <h1>Any class names work</h1>
+        <p>Editing, selection and save run off the adapter selectors.</p>
+        <span class="pg">2</span>
+        <span class="brand">HTML PPT Kit</span>
+      </section>
+      <section class="slide s3" data-title="Three">
+        <div class="kicker">Slide 03</div>
+        <h1>Adapter-driven</h1>
+        <p>labels, pageTitle, pageNumber, slideRoot all come from options.</p>
+        <span class="pg">3</span>
+        <span class="brand">HTML PPT Kit</span>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initDeckHud } from '../simple/deck-hud.js';
+import { initDeckEditor } from '../editor/deck-editor.js';
+import { initDeckPdfExport } from '../simple/deck-pdf-export.js';
+import * as iconRegistry from '../../registries/icon-families.js';
+
+const stage = document.getElementById('fk-stage');
+const track = document.getElementById('fk-track');
+const slides = [...track.children];
+let index = 0;
+let lowPower = false;
+let editor = null;
+
+function fit() {
+  const slot = document.getElementById('deck-editor');
+  if (slot && slot.classList.contains('is-open')) {
+    const canvas = slot.querySelector('.de-canvas-slot');
+    if (canvas) {
+      const r = canvas.getBoundingClientRect();
+      const s = Math.min(r.width / 960, r.height / 540);
+      stage.style.transform = `translate3d(${r.left + (r.width - 960 * s) / 2}px, ${r.top + (r.height - 540 * s) / 2}px, 0) scale(${s})`;
+      return;
+    }
+  }
+  const s = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+  stage.style.transform = `translate3d(${(window.innerWidth - 960 * s) / 2}px, ${(window.innerHeight - 540 * s) / 2}px, 0) scale(${s})`;
+}
+function goTo(n) {
+  index = Math.max(0, Math.min(slides.length - 1, n));
+  track.style.transform = `translateX(${-index * 960}px)`;
+  if (hud) hud.update();
+}
+
+let hud = null;
+function openEditor() {
+  if (!editor) {
+    editor = initDeckEditor({
+      slides,
+      stage,
+      width: 960,
+      height: 540,
+      getIndex: () => index,
+      goTo,
+      fit,
+      getBaseHtml: () => document.documentElement.outerHTML,
+      selectors: {
+        groups: ['.block'],
+        text: ['h1', 'p'],
+        fixedText: [],
+        fontOnly: [],
+        media: ['img'],
+        lock: ['.brand', '.pg'],
+        labels: [
+          { label: 'Title', selectors: ['h1'] },
+          { label: 'Body', selectors: ['p'] },
+        ],
+        pageTitle: 'h1',
+        pageNumber: '.pg',
+        slideRoot: '#fk-track > .slide',
+      },
+      deckTitle: 'Fixture deck',
+      saveName: 'fixture-deck-edited.html',
+      iconRegistry,
+    });
+  }
+  editor.open();
+}
+
+hud = initDeckHud({
+  slides,
+  stage,
+  getIndex: () => index,
+  goTo,
+  getLowPower: () => lowPower,
+  setLowPower: (value) => { lowPower = value; document.documentElement.classList.toggle('low-power', value); },
+  onEdit: openEditor,
+});
+
+initDeckPdfExport({ slides, getIndex: () => index, title: 'Fixture deck' });
+
+fit();
+window.addEventListener('resize', fit);
+window.__fixture = { get editor() { return editor; }, get index() { return index; } };
+</script>
+</body>
+</html>

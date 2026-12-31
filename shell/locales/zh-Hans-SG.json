@@ -1,0 +1,13 @@
+{
+  "aids.flowNote": "流式布局下预设关闭智能吸附与自动等距。",
+  "editor.iconGroupBundled": "预设家族",
+  "editor.resetDefault": "恢复预设",
+  "hud.exitFullscreen": "退出全荧幕",
+  "hud.fullscreen": "全荧幕",
+  "hud.fullscreenHint": "已进入全荧幕 · 移至底边或按 Esc 退出",
+  "pdf.noteFallbackDownload": "此浏览器不支持选择位置，将保存到预设下载目录。",
+  "pdf.toastDownloaded": "PDF 已保存到下载文件夹",
+  "switch.mobile": "流动",
+  "toast.savedCopyDownload": "已另存副本到下载文件夹{warnings}",
+  "toast.savedDownload": "已生成 {label} · 保存到下载文件夹{warnings}"
+}

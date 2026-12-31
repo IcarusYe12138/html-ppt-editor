@@ -1,0 +1,28 @@
+{
+  "name": "html-ppt-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Universal Material 3 Expressive preview HUD, in-browser visual editor, 15-locale/RTL i18n, and vector PDF exporter for any HTML presentation.",
+  "license": "SEE LICENSE IN LICENSE",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2"
+  },
+  "scripts": {
+    "attach": "node scripts/attach-shell.mjs",
+    "copy-chrome": "node scripts/copy-chrome.mjs",
+    "serve": "node scripts/export/serve-pdf-export.mjs",
+    "export:pdf": "node scripts/export/export-pdf-cli.mjs",
+    "build:locales": "node scripts/compile-locales.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:docs-i18n": "node scripts/check-docs-i18n.mjs",
+    "test:fixture": "node tests/fixture-deck.test.mjs",
+    "test:hud": "node tests/hud-adaptive.test.mjs",
+    "test:shell-ux": "node tests/shell-ux.test.mjs",
+    "test:i18n-locales": "node tests/i18n-locales.test.mjs",
+    "test:attach": "node tests/attach-any-html.test.mjs",
+    "test:m3": "node tests/m3-stability.test.mjs",
+    "test": "npm run check:i18n && npm run check:docs-i18n && npm run test:fixture && npm run test:hud && npm run test:shell-ux && npm run test:i18n-locales && npm run test:attach && npm run test:m3"
+  }
+}

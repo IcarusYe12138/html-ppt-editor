@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTML PPT Editor — Interactive Showcase</title>
+<style>
+:root {
+  --ds-canvas-dark: #051C2C;
+  --ds-primary: #2251FF;
+  --ds-primary-container: #E7EEFF;
+  --ds-on-primary-container: #061F79;
+  --ds-surface: #FFFFFF;
+  --ds-surface-low: #F5F8FC;
+  --ds-surface-default: #ECF2F9;
+  --ds-surface-high: #E1E9F3;
+  --ds-ink: #0B1626;
+  --ds-muted: #4C5E74;
+  --ds-outline: #9AA9BA;
+  --ds-outline-variant: #D2DCE8;
+  --ds-radius-xs: 2px;
+  --ds-radius-sm: 3px;
+  --ds-radius-md: 4px;
+  --ds-radius-lg: 4px;
+  --kp-navy: #061F79;
+  --kp-blue: #2251FF;
+  --kp-cyan: #00A9F4;
+  --kp-sans: 'Plus Jakarta Sans', 'Outfit', 'SF Pro Display', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+  --mk-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mk-dark-ink: #F2F6FA;
+  --mk-dark-muted: #98AAC0;
+  --mk-dark-line: rgba(255, 255, 255, 0.13);
+  --mk-dark-accent: #4FC3FF;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #07131E; font-family: var(--kp-sans); }
+
+.slide {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  padding: 28px 48px 22px;
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-family: var(--kp-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.slide.mk-dark {
+  background-color: var(--ds-canvas-dark);
+  background-image:
+    radial-gradient(ellipse 78% 72% at 86% 18%, rgba(34, 81, 255, 0.24) 0%, rgba(5, 28, 44, 0) 64%),
+    radial-gradient(ellipse 52% 48% at 14% 92%, rgba(0, 169, 244, 0.12) 0%, rgba(5, 28, 44, 0) 62%);
+  color: var(--mk-dark-ink);
+}
+
+/* Subtle 64px architectural grid overlay on dark slides */
+.mk-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  z-index: 0;
+}
+
+.slide > *:not(.mk-grid-overlay):not(.mk-cover-art) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shared McKinsey-modern header & footer */
+.mk-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--ds-outline-variant);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+  flex-shrink: 0;
+}
+.mk-dark .mk-topbar {
+  border-bottom-color: var(--mk-dark-line);
+  color: var(--mk-dark-muted);
+}
+.mk-topbar .mk-sec {
+  color: var(--ds-primary);
+  font-weight: 700;
+}
+.mk-dark .mk-topbar .mk-sec { color: var(--mk-dark-accent); }
+
+.mk-tag {
+  border: 1px solid var(--ds-outline-variant);
+  background: var(--ds-surface-low);
+  padding: 2.5px 8px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ds-ink);
+  border-radius: 2px;
+}
+.mk-dark .mk-tag {
+  border-color: rgba(79, 195, 255, 0.42);
+  background: rgba(79, 195, 255, 0.08);
+  color: var(--mk-dark-accent);
+}
+
+.mk-action-title {
+  margin: 14px 0 0;
+  font-size: 22.5px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  color: var(--ds-ink);
+  max-width: 840px;
+  flex-shrink: 0;
+}
+.mk-dark .mk-action-title { color: var(--mk-dark-ink); }
+.mk-action-title em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ds-primary);
+}
+.mk-dark .mk-action-title em { color: var(--mk-dark-accent); }
+
+.mk-lead {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.46;
+  color: var(--ds-muted);
+  max-width: 780px;
+  flex-shrink: 0;
+}
+.mk-dark .mk-lead { color: var(--mk-dark-muted); }
+
+.mk-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mk-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--ds-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ds-muted);
+  flex-shrink: 0;
+}
+.mk-dark .mk-foot {
+  border-top-color: var(--mk-dark-line);
+  color: var(--mk-dark-muted);
+}
+.mk-pg {
+  font-weight: 700;
+  color: var(--ds-ink);
+  letter-spacing: 0.08em;
+}
+.mk-dark .mk-pg { color: var(--mk-dark-ink); }
+
+.mk-code-inline {
+  font-family: var(--mk-code);
+  font-size: 0.92em;
+}
+
+.mk-rule-short {
+  width: 34px;
+  height: 3px;
+  background: var(--mk-dark-accent);
+  border-radius: 1px;
+  margin-bottom: 12px;
+}
+
+.mk-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mk-dark-accent);
+}
+
+.mk-panel {
+  background: var(--ds-surface-low);
+  border-top: 2px solid var(--ds-primary);
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 0 3px 3px;
+}
+.mk-panel-kicker {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ds-primary);
+  margin-bottom: 8px;
+}
+
+/* ── P01 · Cover ── */
+.mk-cover {
+  padding: 36px 48px 26px;
+}
+.mk-cover-art {
+  position: absolute;
+  right: 42px;
+  top: 78px;
+  width: 404px;
+  height: 300px;
+  pointer-events: none;
+  z-index: 1;
+}
+.mk-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--mk-dark-line);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mk-dark-muted);
+}
+.mk-cover-top .mk-ver {
+  padding: 2px 8px;
+  border: 1px solid rgba(79, 195, 255, 0.4);
+  color: var(--mk-dark-accent);
+  border-radius: 2px;
+  font-size: 8px;
+}
+.mk-cover-main {
+  margin-top: 46px;
+  max-width: 440px;
+}
+.mk-cover h1 {
+  margin: 12px 0 0;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.036em;
+  color: var(--mk-dark-ink);
+}
+.mk-cover h1 em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--mk-dark-accent);
+}
+.mk-cover-sub {
+  margin: 18px 0 0;
+  font-size: 13px;
+  line-height: 1.56;
+  font-weight: 400;
+  color: #C7D5E4;
+  max-width: 416px;
+}
+.mk-cover-chips {
+  margin-top: 18px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mk-cover-chip {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #D7E5F5;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 9px;
+  border-radius: 2px;
+}
+.mk-cover-kpis {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mk-dark-line);
+}
+.mk-kpi {
+  position: relative;
+  padding-top: 10px;
+}
+.mk-kpi::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 0;
+  width: 28px;
+  height: 2px;
+  background: var(--mk-dark-accent);
+}
+.mk-kpi-val {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--mk-dark-ink);
+}
+.mk-kpi-val span { color: var(--mk-dark-accent); }
+.mk-kpi-lbl {
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--mk-dark-ink);
+}
+.mk-kpi-note {
+  margin-top: 2px;
+  font-size: 8.8px;
+  color: var(--mk-dark-muted);
+}
+
+/* ── P02 · Problem & Pipeline ── */
+.mk-split-p2 {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+}
+.mk-num-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.mk-num-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ds-outline-variant);
+  align-items: start;
+}
+.mk-num-row:last-child { border-bottom: 1px solid var(--ds-outline-variant); }
+.mk-num-badge {
+  width: 26px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ds-primary);
+  background: var(--ds-primary-container);
+  border-radius: 2px;
+  margin-top: 1px;
+}
+.mk-num-row b {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin-bottom: 3px;
+}
+.mk-num-row p {
+  margin: 0;
+  font-size: 10.3px;
+  line-height: 1.44;
+  color: var(--ds-muted);
+}
+
+/* ── P03 · Integration Modes ── */
+.mk-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.mk-mode-col {
+  border-top: 3px solid var(--ds-primary);
+  background: var(--ds-surface);
+  display: flex;
+  flex-direction: column;
+}
+.mk-mode-col.is-secondary {
+  border-top-color: var(--ds-ink);
+}
+.mk-mode-banner {
+  padding: 11px 14px 10px;
+  background: var(--ds-surface-low);
+  margin-bottom: 8px;
+}
+.mk-mode-col.is-secondary .mk-mode-banner {
+  background: #F6F7F9;
+}
+.mk-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.mk-mode-head h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ds-ink);
+}
+.mk-mode-badge {
+  font-size: 7.8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: var(--ds-primary);
+  padding: 2.5px 7px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.mk-mode-col.is-secondary .mk-mode-badge {
+  color: var(--ds-ink);
+  background: var(--ds-surface-high);
+}
+.mk-mode-desc {
+  margin: 0;
+  font-size: 10.3px;
+  line-height: 1.42;
+  color: var(--ds-muted);
+}
+.mk-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+.mk-spec-table td {
+  padding: 6.5px 2px;
+  border-top: 1px solid var(--ds-outline-variant);
+  vertical-align: top;
+}
+.mk-spec-table td:first-child {
+  width: 88px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+}
+.mk-spec-table td:last-child {
+  color: var(--ds-ink);
+  font-weight: 500;
+}
+.mk-cli-box {
+  margin-top: auto;
+  background: var(--ds-canvas-dark);
+  color: #E6EEF6;
+  padding: 12px 16px;
+  border-radius: 3px;
+  font-family: var(--mk-code);
+  font-size: 9.4px;
+  line-height: 1.68;
+}
+.mk-cli-box .mk-cmt { color: #7E94AE; }
+.mk-cli-box .mk-cmd { color: #4FC3FF; font-weight: 600; }
+.mk-cli-box .mk-flag { color: #B8D4F5; }
+
+/* ── P04 · Adaptive & Chrome ── */
+.mk-split-p4 {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+}
+.mk-dark-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.mk-dark-spec {
+  border-top: 1px solid var(--mk-dark-line);
+  padding-top: 11px;
+}
+.mk-dark-spec:first-child { border-top: 2px solid var(--mk-dark-accent); }
+.mk-dark-spec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.mk-dark-spec .mk-spec-k {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mk-dark-accent);
+}
+.mk-spec-pill {
+  font-size: 7.6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #D7E7F8;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+.mk-dark-spec b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--mk-dark-ink);
+  margin-bottom: 3px;
+}
+.mk-dark-spec p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.46;
+  color: var(--mk-dark-muted);
+}
+
+/* ── P05 · 3-Column Direct Editing ── */
+.mk-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  flex: 1;
+  min-height: 0;
+}
+.mk-pillar {
+  border-top: 2.5px solid var(--ds-primary);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.mk-pillar-idx {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ds-primary);
+  text-transform: uppercase;
+}
+.mk-pillar h3 {
+  margin: 5px 0 6px;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ds-ink);
+}
+.mk-pillar-lead {
+  margin: 0 0 11px;
+  font-size: 10px;
+  line-height: 1.44;
+  color: var(--ds-muted);
+}
+.mk-dash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mk-dash-list li {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: 4px;
+  padding: 7.5px 0;
+  border-top: 1px solid var(--ds-outline-variant);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ds-ink);
+}
+.mk-dash-list li::before {
+  content: "–";
+  color: var(--ds-primary);
+  font-weight: 700;
+}
+.mk-pillar-foot {
+  margin-top: auto;
+  padding: 10px 11px;
+  background: var(--ds-surface-low);
+  border-radius: 3px;
+  font-size: 8.7px;
+  color: var(--ds-muted);
+  line-height: 1.42;
+}
+.mk-pillar-foot b { color: var(--ds-ink); }
+.mk-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.mk-sw {
+  height: 10px;
+  border-radius: 1.5px;
+}
+.mk-micro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-primary);
+}
+.mk-micro-chip {
+  background: var(--ds-primary-container);
+  color: var(--ds-on-primary-container);
+  padding: 1.5px 6px;
+  border-radius: 2px;
+}
+
+/* ── P06 · 15 Locales & RTL ── */
+.mk-split-p6 {
+  display: grid;
+  grid-template-columns: 1.24fr 0.76fr;
+  gap: 26px;
+  flex: 1;
+  min-height: 0;
+}
+.mk-ledger {
+  width: 100%;
+  border-collapse: collapse;
+}
+.mk-ledger th {
+  text-align: left;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+  padding: 0 0 7px;
+  border-bottom: 1.5px solid var(--ds-ink);
+}
+.mk-ledger td {
+  padding: 9.5px 6px 9.5px 0;
+  border-bottom: 1px solid var(--ds-outline-variant);
+  font-size: 9.8px;
+  line-height: 1.44;
+  vertical-align: top;
+}
+.mk-ledger .mk-grp {
+  font-weight: 700;
+  color: var(--ds-ink);
+  width: 106px;
+  white-space: nowrap;
+}
+.mk-ledger .mk-cnt {
+  font-weight: 700;
+  color: var(--ds-primary);
+  width: 30px;
+}
+.mk-ledger .mk-tags { color: var(--ds-muted); }
+.mk-plural-strip {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.mk-plural-item {
+  border-top: 2px solid var(--ds-outline-variant);
+  padding-top: 8px;
+  font-size: 9.4px;
+  line-height: 1.42;
+  color: var(--ds-muted);
+}
+.mk-plural-item b {
+  display: block;
+  font-size: 8.2px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ds-ink);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.mk-big-stat {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ds-primary);
+  letter-spacing: -0.03em;
+}
+.mk-big-sub {
+  margin-top: 4px;
+  font-size: 9.6px;
+  color: var(--ds-muted);
+  margin-bottom: 12px;
+}
+
+/* ── P07 · Dual-Shape & Vector PDF ── */
+.mk-split-p7 {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+}
+.mk-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: 6px;
+}
+.mk-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.mk-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.mk-bar-head b { font-size: 11.4px; color: var(--ds-ink); font-weight: 700; }
+.mk-bar-head span {
+  font-size: 9.2px;
+  font-weight: 700;
+  color: var(--ds-primary);
+}
+.mk-bar-track {
+  height: 18px;
+  background: var(--ds-surface-default);
+  position: relative;
+  border-radius: 2px;
+  overflow: visible;
+}
+.mk-bar-fill {
+  height: 100%;
+  background: var(--ds-primary);
+  border-radius: 2px;
+}
+.mk-bar-fill.is-navy { background: var(--kp-navy); }
+.mk-bar-fill.is-cyan { background: var(--kp-cyan); }
+.mk-gate-line {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1.5px;
+  border-left: 1.5px dashed #B42318;
+}
+.mk-gate-lbl {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -14px;
+  white-space: nowrap;
+  font-size: 7.4px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #B42318;
+}
+.mk-bar-note {
+  font-size: 9.4px;
+  color: var(--ds-muted);
+  line-height: 1.38;
+}
+.mk-seg-demo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 10px 0 12px;
+  padding: 3px;
+  background: var(--ds-surface-high);
+  border-radius: 999px;
+}
+.mk-seg {
+  text-align: center;
+  padding: 5.5px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ds-muted);
+  border-radius: 999px;
+}
+.mk-seg.is-on {
+  background: var(--ds-primary);
+  color: #FFFFFF;
+}
+.mk-pdf-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 8px;
+  padding: 7.5px 0;
+  border-top: 1px solid var(--ds-outline-variant);
+  font-size: 9.8px;
+  line-height: 1.4;
+}
+.mk-pdf-row > span:first-child {
+  font-size: 8.2px;
+  font-weight: 700;
+  color: var(--ds-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── P08 · Architecture, Boundaries & Quick Start ── */
+.mk-split-p8 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+}
+.mk-gate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 12px;
+  margin-top: 10px;
+}
+.mk-gate-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6.5px 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--mk-dark-line);
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--mk-dark-ink);
+}
+.mk-gate-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mk-dark-accent);
+  flex-shrink: 0;
+}
+.mk-gate-item em {
+  font-style: normal;
+  font-size: 7.8px;
+  letter-spacing: 0.08em;
+  color: var(--mk-dark-accent);
+  font-weight: 700;
+}
+.mk-tree {
+  margin-top: 13px;
+  padding: 11px 14px;
+  border: 1px solid var(--mk-dark-line);
+  background: rgba(5, 28, 44, 0.55);
+  border-radius: 3px;
+  font-family: var(--mk-code);
+  font-size: 8.8px;
+  line-height: 1.62;
+  color: #C4D3E4;
+}
+.mk-tree b { color: var(--mk-dark-ink); }
+.mk-bound-box {
+  border-top: 2px solid var(--mk-dark-accent);
+  padding: 10px 0 12px;
+}
+.mk-bound-box h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--mk-dark-ink);
+}
+.mk-bound-box p {
+  margin: 0 0 6px;
+  font-size: 10px;
+  line-height: 1.46;
+  color: var(--mk-dark-muted);
+}
+.mk-bound-box p b { color: var(--mk-dark-ink); }
+.mk-qs-box {
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--mk-dark-line);
+  border-radius: 3px;
+  padding: 12px 14px;
+  font-family: var(--mk-code);
+  font-size: 8.9px;
+  line-height: 1.72;
+  color: #E6EDF6;
+}
+.mk-qs-box .mk-cmt { color: #8AA1BC; }
+.mk-qs-box .mk-cmd { color: var(--mk-dark-accent); font-weight: 600; }
+.mk-license-line {
+  margin-top: 12px;
+  font-size: 8.6px;
+  color: var(--mk-dark-muted);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<!-- P01 · Cover (Deep Navy + Sleek Workbench Preview) -->
+<section class="slide mk-dark mk-cover" data-t="P01" data-title="HTML PPT Editor" data-ambient="silk-waves">
+  <div class="mk-grid-overlay" aria-hidden="true"></div>
+
+  <!-- Bespoke miniature M3 Expressive Editor Workbench SVG -->
+  <svg class="mk-cover-art" viewBox="0 0 404 300" fill="none" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="403" height="299" rx="6" fill="rgba(7,20,36,0.88)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+    <!-- Top app bar -->
+    <rect x="1" y="1" width="402" height="30" rx="5" fill="rgba(255,255,255,0.04)"/>
+    <line x1="0" y1="31" x2="404" y2="31" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+    <rect x="10" y="9" width="60" height="14" rx="7" fill="rgba(255,255,255,0.08)"/>
+    <rect x="40" y="9" width="30" height="14" rx="7" fill="rgba(79,195,255,0.28)"/>
+    <circle cx="326" cy="16" r="4" fill="rgba(255,255,255,0.28)"/>
+    <circle cx="340" cy="16" r="4" fill="rgba(255,255,255,0.28)"/>
+    <rect x="354" y="9" width="40" height="14" rx="7" fill="#2251FF"/>
+
+    <!-- Left thumbnail rail -->
+    <rect x="1" y="32" width="68" height="267" fill="rgba(255,255,255,0.02)"/>
+    <line x1="69" y1="31" x2="69" y2="300" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+    <rect x="10" y="42" width="50" height="13" rx="6.5" fill="rgba(79,195,255,0.2)"/>
+    <rect x="10" y="64" width="50" height="30" rx="2" fill="#0B2239" stroke="#4FC3FF" stroke-width="1.2"/>
+    <rect x="10" y="102" width="50" height="30" rx="2" fill="rgba(255,255,255,0.9)"/>
+    <rect x="15" y="108" width="26" height="3" fill="#0B1626"/>
+    <rect x="15" y="114" width="38" height="2" fill="#9AA9BA"/>
+    <rect x="15" y="120" width="20" height="7" fill="#2251FF"/>
+    <rect x="10" y="140" width="50" height="30" rx="2" fill="rgba(255,255,255,0.9)"/>
+    <rect x="15" y="146" width="34" height="3" fill="#0B1626"/>
+    <rect x="15" y="153" width="16" height="12" fill="#D2DCE8"/>
+    <rect x="35" y="153" width="18" height="12" fill="#2251FF"/>
+    <rect x="10" y="178" width="50" height="30" rx="2" fill="#0A243C" stroke="rgba(255,255,255,0.16)" stroke-width="0.8"/>
+
+    <!-- Center 16:9 canvas -->
+    <rect x="85" y="76" width="234" height="132" rx="2" fill="#FFFFFF"/>
+    <rect x="100" y="92" width="70" height="4" rx="1" fill="#2251FF"/>
+    <rect x="100" y="103" width="142" height="8" rx="1" fill="#0B1626"/>
+    <rect x="100" y="116" width="112" height="4" rx="1" fill="#8C9DB2"/>
+    <rect x="100" y="136" width="36" height="54" rx="1" fill="#ECF2F9"/>
+    <rect x="100" y="164" width="36" height="26" rx="1" fill="#2251FF"/>
+    <rect x="144" y="136" width="36" height="54" rx="1" fill="#ECF2F9"/>
+    <rect x="144" y="150" width="36" height="40" rx="1" fill="#061F79"/>
+    <rect x="188" y="136" width="36" height="54" rx="1" fill="#ECF2F9"/>
+    <rect x="188" y="170" width="36" height="20" rx="1" fill="#00A9F4"/>
+    <rect x="236" y="136" width="66" height="54" rx="1" fill="#F5F8FC" stroke="#D2DCE8" stroke-width="0.8"/>
+    <line x1="246" y1="150" x2="292" y2="150" stroke="#0B1626" stroke-width="2.5"/>
+    <line x1="246" y1="162" x2="282" y2="162" stroke="#8C9DB2" stroke-width="1.5"/>
+    <line x1="246" y1="174" x2="274" y2="174" stroke="#8C9DB2" stroke-width="1.5"/>
+    <!-- Selection frame -->
+    <rect x="97" y="99" width="149" height="16" stroke="#2251FF" stroke-width="1" stroke-dasharray="3 2"/>
+    <circle cx="97" cy="99" r="2.2" fill="#FFFFFF" stroke="#2251FF" stroke-width="1"/>
+    <circle cx="246" cy="99" r="2.2" fill="#FFFFFF" stroke="#2251FF" stroke-width="1"/>
+    <circle cx="97" cy="115" r="2.2" fill="#FFFFFF" stroke="#2251FF" stroke-width="1"/>
+    <circle cx="246" cy="115" r="2.2" fill="#FFFFFF" stroke="#2251FF" stroke-width="1"/>
+
+    <!-- Floating M3 pill toolbar -->
+    <rect x="130" y="256" width="144" height="24" rx="12" fill="rgba(16,32,52,0.95)" stroke="rgba(255,255,255,0.2)" stroke-width="0.9"/>
+    <circle cx="148" cy="268" r="7" fill="rgba(79,195,255,0.28)"/>
+    <line x1="168" y1="268" x2="180" y2="268" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <rect x="188" y="262" width="28" height="12" rx="6" fill="rgba(255,255,255,0.1)"/>
+    <line x1="224" y1="268" x2="236" y2="268" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+    <polygon points="252,263 260,268 252,273" fill="#4FC3FF"/>
+
+    <!-- Right inspector rail -->
+    <rect x="334" y="32" width="69" height="267" fill="rgba(255,255,255,0.02)"/>
+    <line x1="334" y1="31" x2="334" y2="300" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+    <rect x="342" y="44" width="52" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+    <rect x="368" y="44" width="26" height="12" rx="6" fill="rgba(79,195,255,0.26)"/>
+    <rect x="342" y="68" width="32" height="4" rx="1" fill="rgba(255,255,255,0.45)"/>
+    <rect x="342" y="78" width="52" height="14" rx="3" fill="rgba(255,255,255,0.08)"/>
+    <rect x="342" y="102" width="28" height="4" rx="1" fill="rgba(255,255,255,0.45)"/>
+    <rect x="342" y="112" width="10" height="10" rx="2" fill="#2251FF"/>
+    <rect x="355" y="112" width="10" height="10" rx="2" fill="#CB2026"/>
+    <rect x="368" y="112" width="10" height="10" rx="2" fill="#147B58"/>
+    <rect x="381" y="112" width="10" height="10" rx="2" fill="#6750A4"/>
+    <rect x="342" y="136" width="52" height="12" rx="3" fill="rgba(255,255,255,0.06)"/>
+    <rect x="342" y="156" width="52" height="12" rx="3" fill="rgba(255,255,255,0.06)"/>
+    <rect x="342" y="176" width="52" height="28" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+
+    <!-- Subtle caption -->
+    <text x="85" y="66" fill="rgba(79,195,255,0.88)" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" letter-spacing="1.1">LIVE M3 WORKBENCH · 16:9 SAFE CORE</text>
+  </svg>
+
+  <div class="mk-cover-top">
+    <span>HTML-PPT-EDITOR · STANDALONE SHELL SKILL</span>
+    <span class="mk-ver">v1.0.0</span>
+  </div>
+
+  <div class="mk-cover-main">
+    <div class="mk-rule-short"></div>
+    <div class="mk-kicker">Self-Hosting Interactive Showcase</div>
+    <h1>HTML PPT <em>Editor</em></h1>
+    <p class="mk-cover-sub">A frozen, copy-only Material 3 Expressive preview HUD, in-browser visual editor, 15-locale RTL interface, and vector PDF exporter you attach to any HTML presentation.</p>
+    <div class="mk-cover-chips">
+      <span class="mk-cover-chip">One-Command Attach</span>
+      <span class="mk-cover-chip">Zero Content Mutation</span>
+      <span class="mk-cover-chip">Offline Single HTML</span>
+    </div>
+  </div>
+
+  <div class="mk-cover-kpis">
+    <div class="mk-kpi">
+      <div class="mk-kpi-val">1</div>
+      <div class="mk-kpi-lbl">Offline HTML Artifact</div>
+      <div class="mk-kpi-note">Desktop + mobile fallback</div>
+    </div>
+    <div class="mk-kpi">
+      <div class="mk-kpi-val">15</div>
+      <div class="mk-kpi-lbl">UI Locales + RTL</div>
+      <div class="mk-kpi-note">Full Arabic mirroring</div>
+    </div>
+    <div class="mk-kpi">
+      <div class="mk-kpi-val">473</div>
+      <div class="mk-kpi-lbl">Verified i18n Keys</div>
+      <div class="mk-kpi-note">0 missing · 0 unused</div>
+    </div>
+    <div class="mk-kpi">
+      <div class="mk-kpi-val">8<span>/8</span></div>
+      <div class="mk-kpi-lbl">Automated Gates</div>
+      <div class="mk-kpi-note">Playwright + unit suites</div>
+    </div>
+  </div>
+</section>
+
+<!-- P02 · Problem & Pipeline -->
+<section class="slide" data-t="P02" data-title="Why Static HTML Decks Break">
+  <div class="mk-topbar">
+    <span><span class="mk-sec">01 · Overview</span> &nbsp;|&nbsp; Problem &amp; Architecture</span>
+    <span class="mk-tag">Executive Summary</span>
+  </div>
+  <h2 class="mk-action-title">One command wraps any static HTML deck into an <em>editable, multi-screen</em> deliverable</h2>
+  <p class="mk-lead">Raw AI-generated or hand-coded slides stop at static markup. Mounting the frozen shell solves presentation UX once — without touching your content or visual design.</p>
+
+  <div class="mk-body">
+    <div class="mk-split-p2">
+      <div class="mk-num-list">
+        <div class="mk-num-row">
+          <div class="mk-num-badge">01</div>
+          <div>
+            <b>Letterbox bars on non-16:9 screens</b>
+            <p>MacBook 16:10, meeting-room 4:3, and ultrawide 21:9 monitors frame fixed decks with harsh black edges.</p>
+          </div>
+        </div>
+        <div class="mk-num-row">
+          <div class="mk-num-badge">02</div>
+          <div>
+            <b>Zero last-mile editing before presenting</b>
+            <p>Fixing a typo, nudging spacing, or switching a brand palette forces a full code rebuild instead of direct editing.</p>
+          </div>
+        </div>
+        <div class="mk-num-row">
+          <div class="mk-num-badge">03</div>
+          <div>
+            <b>Fragile screenshot PDFs and mobile views</b>
+            <p>Rasterised print outputs blur text and lose searchability; phones break fixed-pixel horizontal layouts.</p>
+          </div>
+        </div>
+        <div class="mk-num-row">
+          <div class="mk-num-badge">04</div>
+          <div>
+            <b>Bespoke UI drift across agent runs</b>
+            <p>Asking models to hand-code HUD bars and editors introduces inconsistent buttons, missing i18n, and save bugs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mk-panel">
+        <div class="mk-panel-kicker">Decoupled Attach Pipeline</div>
+        <svg viewBox="0 0 380 282" width="100%" height="262" fill="none" aria-label="Attach shell pipeline diagram">
+          <!-- Input -->
+          <rect x="16" y="12" width="348" height="48" rx="3" fill="#FFFFFF" stroke="#D2DCE8" stroke-width="1"/>
+          <rect x="16" y="12" width="4" height="48" fill="#061F79"/>
+          <text x="34" y="33" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Any Standalone HTML Deck</text>
+          <text x="34" y="49" fill="#4C5E74" font-family="JetBrains Mono, monospace" font-size="8.5">section.slide · section[data-slide] · AI or hand-coded</text>
+
+          <line x1="190" y1="60" x2="190" y2="82" stroke="#2251FF" stroke-width="1.6"/>
+          <polygon points="185,78 195,78 190,85" fill="#2251FF"/>
+
+          <!-- CLI -->
+          <rect x="48" y="86" width="284" height="38" rx="3" fill="#051C2C"/>
+          <text x="190" y="109" text-anchor="middle" fill="#4FC3FF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">node scripts/attach-shell.mjs</text>
+
+          <line x1="190" y1="124" x2="190" y2="146" stroke="#2251FF" stroke-width="1.6"/>
+          <polygon points="185,142 195,142 190,149" fill="#2251FF"/>
+
+          <!-- Output container -->
+          <rect x="16" y="150" width="348" height="120" rx="3" fill="#FFFFFF" stroke="#2251FF" stroke-width="1.5"/>
+          <text x="32" y="170" fill="#2251FF" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.9">ONE OFFLINE-READY .HTML FILE</text>
+
+          <!-- 2x2 capability tiles with crisp minimal vector icons -->
+          <rect x="30" y="182" width="154" height="35" rx="2" fill="#F5F8FC" stroke="#D2DCE8" stroke-width="0.9"/>
+          <rect x="40" y="193" width="13" height="13" rx="2" stroke="#2251FF" stroke-width="1.3"/>
+          <text x="60" y="203" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="9.6" font-weight="600">Browse HUD + Bleed</text>
+
+          <rect x="196" y="182" width="154" height="35" rx="2" fill="#F5F8FC" stroke="#D2DCE8" stroke-width="0.9"/>
+          <path d="M206 205l9-9 4 4-9 9h-4v-4z" stroke="#2251FF" stroke-width="1.2" fill="none"/>
+          <text x="226" y="203" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="9.6" font-weight="600">M3 Editor + Clean Save</text>
+
+          <rect x="30" y="224" width="154" height="35" rx="2" fill="#F5F8FC" stroke="#D2DCE8" stroke-width="0.9"/>
+          <circle cx="46.5" cy="241.5" r="6.5" stroke="#2251FF" stroke-width="1.2"/>
+          <line x1="40" y1="241.5" x2="53" y2="241.5" stroke="#2251FF" stroke-width="1"/>
+          <text x="60" y="245" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="9.6" font-weight="600">15 Locales + Arabic RTL</text>
+
+          <rect x="196" y="224" width="154" height="35" rx="2" fill="#F5F8FC" stroke="#D2DCE8" stroke-width="0.9"/>
+          <rect x="206" y="234" width="12" height="15" rx="1.5" stroke="#2251FF" stroke-width="1.2"/>
+          <line x1="209" y1="239" x2="215" y2="239" stroke="#2251FF" stroke-width="1"/>
+          <line x1="209" y1="243" x2="215" y2="243" stroke="#2251FF" stroke-width="1"/>
+          <text x="226" y="245" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="9.6" font-weight="600">Mobile + Vector PDF</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>HTML PPT EDITOR · SELF-HOSTING SHOWCASE · ZERO THIRD-PARTY ASSETS</span>
+    <span class="mk-pg">02 / 08</span>
+  </div>
+</section>
+
+<!-- P03 · Integration Modes -->
+<section class="slide" data-t="P03" data-title="Two Copy-Only Entry Modes">
+  <div class="mk-topbar">
+    <span><span class="mk-sec">02 · Integration</span> &nbsp;|&nbsp; Mode A vs Mode B</span>
+    <span class="mk-tag">Developer Workflow</span>
+  </div>
+  <h2 class="mk-action-title">Attach directly to any single HTML file, or copy the <em>frozen shell</em> into multi-file builds</h2>
+  <p class="mk-lead">Both modes preserve the original slide DOM untouched and never ask an AI model to regenerate HUD, editor, locale picker, or PDF export code.</p>
+
+  <div class="mk-body">
+    <div class="mk-two-col">
+      <div class="mk-mode-col">
+        <div class="mk-mode-banner">
+          <div class="mk-mode-head">
+            <h3>Mode A · Universal Attach</h3>
+            <span class="mk-mode-badge">Recommended</span>
+          </div>
+          <p class="mk-mode-desc">Wrap any finished single-file presentation without modifying source markup or build tooling.</p>
+        </div>
+        <table class="mk-spec-table">
+          <tr><td>Entry Script</td><td><span class="mk-code-inline">scripts/attach-shell.mjs</span></td></tr>
+          <tr><td>Input</td><td>Any standalone .html file (strictly read-only)</td></tr>
+          <tr><td>Detection</td><td>Auto-detects <span class="mk-code-inline">.slide</span>, <span class="mk-code-inline">section[data-slide]</span> &amp; W×H</td></tr>
+          <tr><td>Read-Only</td><td><span class="mk-code-inline">--readonly</span> strips editor &amp; PDF packs</td></tr>
+          <tr><td>Output</td><td>1 self-contained offline .html deliverable</td></tr>
+        </table>
+      </div>
+
+      <div class="mk-mode-col is-secondary">
+        <div class="mk-mode-banner">
+          <div class="mk-mode-head">
+            <h3>Mode B · Copy Frozen Shell</h3>
+            <span class="mk-mode-badge">Multi-File</span>
+          </div>
+          <p class="mk-mode-desc">Embed the versioned shell runtime inside a custom bundler or deck studio pipeline.</p>
+        </div>
+        <table class="mk-spec-table">
+          <tr><td>Entry Script</td><td><span class="mk-code-inline">scripts/copy-chrome.mjs</span></td></tr>
+          <tr><td>Full Copy</td><td>25 files (simple 15 · host 1 · editor 3 · reg 6)</td></tr>
+          <tr><td>Read-Only</td><td>16 files (simple 15 · host 1)</td></tr>
+          <tr><td>Wiring API</td><td><span class="mk-code-inline">initDeckHost({ width, height, editor })</span></td></tr>
+          <tr><td>Contract</td><td>Zero sample CSS, logos, or deck hardcoding</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="mk-cli-box">
+      <div><span class="mk-cmt"># 1. Wrap any HTML presentation (full editable build)</span></div>
+      <div><span class="mk-cmd">node scripts/attach-shell.mjs</span> <span class="mk-flag">--in</span> deck.html <span class="mk-flag">--out</span> deck-editable.html</div>
+      <div><span class="mk-cmt"># 2. Produce locked read-only bundle for Feishu / Tencent Docs</span></div>
+      <div><span class="mk-cmd">node scripts/attach-shell.mjs</span> <span class="mk-flag">--in</span> deck.html <span class="mk-flag">--out</span> deck-readonly.html <span class="mk-flag">--readonly</span></div>
+      <div><span class="mk-cmt"># 3. Export searchable vector PDF with shared page-range syntax</span></div>
+      <div><span class="mk-cmd">node scripts/export/export-pdf-cli.mjs</span> <span class="mk-flag">--html</span> deck-editable.html <span class="mk-flag">--pages</span> "1-5, 8-" <span class="mk-flag">--out</span> deck.pdf</div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>SOURCE: scripts/attach-shell.mjs · scripts/copy-chrome.mjs · docs/contract.md</span>
+    <span class="mk-pg">03 / 08</span>
+  </div>
+</section>
+
+<!-- P04 · Adaptive Full-Bleed & M3 Chrome -->
+<section class="slide mk-dark" data-t="P04" data-title="Adaptive Full-Bleed & M3 Chrome" data-ambient="silk-waves">
+  <div class="mk-grid-overlay" aria-hidden="true"></div>
+  <div class="mk-topbar">
+    <span><span class="mk-sec">03 · Viewport &amp; Chrome</span> &nbsp;|&nbsp; Material 3 Expressive</span>
+    <span class="mk-tag">Tier A Adaptive</span>
+  </div>
+  <h2 class="mk-action-title">Adaptive full-bleed removes black bars on <em>16:10, 4:3, and 21:9</em> displays</h2>
+  <p class="mk-lead">Slide geometry stays locked inside its 16:9 safe core while solid fills, gradients, decorative SVGs, and two-tone splits extend seamlessly to the viewport edge.</p>
+
+  <div class="mk-body">
+    <div class="mk-split-p4">
+      <svg viewBox="0 0 492 276" width="100%" height="266" fill="none" aria-label="16:9 safe core vs adaptive full-bleed schematic">
+        <!-- 21:9 Ultrawide -->
+        <rect x="8" y="20" width="476" height="118" rx="3" fill="rgba(79,195,255,0.09)" stroke="rgba(79,195,255,0.58)" stroke-width="1"/>
+        <rect x="116" y="20" width="260" height="118" fill="rgba(34,81,255,0.24)" stroke="#F2F6FA" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="12" y="13" fill="#4FC3FF" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.8">21:9 ULTRAWIDE · HORIZONTAL BLEED</text>
+        <text x="246" y="75" text-anchor="middle" fill="#F2F6FA" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">16:9 Safe Core</text>
+        <text x="246" y="93" text-anchor="middle" fill="#A5B8CE" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="600" letter-spacing="0.8">ZERO CONTENT DISTORTION</text>
+        <text x="62" y="83" text-anchor="middle" fill="rgba(79,195,255,0.9)" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="700">← BLEED</text>
+        <text x="430" y="83" text-anchor="middle" fill="rgba(79,195,255,0.9)" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="700">BLEED →</text>
+
+        <!-- 16:10 Laptop -->
+        <rect x="8" y="168" width="226" height="98" rx="3" fill="rgba(79,195,255,0.09)" stroke="rgba(79,195,255,0.52)" stroke-width="1"/>
+        <rect x="8" y="180" width="226" height="74" fill="rgba(34,81,255,0.24)" stroke="#F2F6FA" stroke-width="1.1" stroke-dasharray="3 3"/>
+        <text x="12" y="160" fill="#4FC3FF" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" letter-spacing="0.7">16:10 LAPTOP · TOP &amp; BOTTOM BLEED</text>
+        <text x="121" y="220" text-anchor="middle" fill="#F2F6FA" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">Press A · 16:9 ↔ Fill</text>
+
+        <!-- 4:3 Meeting Room -->
+        <rect x="258" y="168" width="226" height="98" rx="3" fill="rgba(79,195,255,0.09)" stroke="rgba(79,195,255,0.52)" stroke-width="1"/>
+        <rect x="258" y="190" width="226" height="54" fill="rgba(34,81,255,0.24)" stroke="#F2F6FA" stroke-width="1.1" stroke-dasharray="3 3"/>
+        <text x="262" y="160" fill="#4FC3FF" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" letter-spacing="0.7">4:3 PROJECTOR · NO BLACK BARS</text>
+        <text x="371" y="220" text-anchor="middle" fill="#F2F6FA" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">Suspends in Edit &amp; PDF</text>
+      </svg>
+
+      <div class="mk-dark-specs">
+        <div class="mk-dark-spec">
+          <div class="mk-dark-spec-head">
+            <span class="mk-spec-k">01 · OKLCH Appearance</span>
+            <span class="mk-spec-pill">06:00–18:30</span>
+          </div>
+          <b>Auto Day / Night Schedule</b>
+          <p>Defaults to light chrome during daytime and dark after sunset, with a 1-click top-bar toggle and zero white spin arrows on dark number inputs.</p>
+        </div>
+        <div class="mk-dark-spec">
+          <div class="mk-dark-spec-head">
+            <span class="mk-spec-k">02 · Frozen HUD Contract</span>
+            <span class="mk-spec-pill">A / F / O / H</span>
+          </div>
+          <b>Pixel-Locked Mode Switches</b>
+          <p>Fixed bottom order: Overview · Fullscreen · Fill/16:9 · Prev/Next · Low power · Hide. Clicking the active segment toggles modes directly.</p>
+        </div>
+        <div class="mk-dark-spec">
+          <div class="mk-dark-spec-head">
+            <span class="mk-spec-k">03 · Ergonomic Safeguards</span>
+            <span class="mk-spec-pill">AUTO-EXIT</span>
+          </div>
+          <b>&lt;960×600 Viewport Guard</b>
+          <p>Shrinking a browser window below usable workbench dimensions returns cleanly to Browse Mode; press H to hide or restore all chrome together.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>RUNTIME: shell/simple/deck-bleed.js · shell/simple/deck-hud.js</span>
+    <span class="mk-pg">04 / 08</span>
+  </div>
+</section>
+
+<!-- P05 · Direct Editing & Clean Save -->
+<section class="slide" data-t="P05" data-title="Direct Editing & Clean Save">
+  <div class="mk-topbar">
+    <span><span class="mk-sec">04 · Visual Editor</span> &nbsp;|&nbsp; Manipulation, Theming &amp; Persistence</span>
+    <span class="mk-tag">Workbench</span>
+  </div>
+  <h2 class="mk-action-title">Edit copy, layout, and brand palettes live — save back <em>one clean HTML</em> with zero chrome leakage</h2>
+  <p class="mk-lead">All editor chrome is strictly isolated during persistence so saved files stay portable, lightweight, and safe for repeated rounds of editing.</p>
+
+  <div class="mk-body">
+    <div class="mk-three-col">
+      <div class="mk-pillar">
+        <div class="mk-pillar-idx">01 · Direct Canvas</div>
+        <h3>In-Place Manipulation</h3>
+        <p class="mk-pillar-lead">Every declarative heading, block, card, and SVG element can be tuned directly inside the browser.</p>
+        <ul class="mk-dash-list">
+          <li>Select, drag, resize, align, and snap elements with live coordinate readouts.</li>
+          <li>Edit inline typography, weight, spacing, and alignment with full undo/redo history.</li>
+          <li>Replay slide entrance motion in place via the floating toolbar play button.</li>
+        </ul>
+        <div class="mk-pillar-foot">
+          <div class="mk-micro-row"><span>Rail &amp; Zoom</span><span class="mk-micro-chip">36 px + Add</span></div>
+          <b>Real thumbnails</b> with pill-stable zoom chip and smart snap guides.
+        </div>
+      </div>
+
+      <div class="mk-pillar">
+        <div class="mk-pillar-idx">02 · Semantic Design</div>
+        <h3>Zero-Latency Reskin</h3>
+        <p class="mk-pillar-lead">Swap visual identities via CSS tokens and semantic colour migration — never blind hex find/replace.</p>
+        <ul class="mk-dash-list">
+          <li>10+2 palette registry plus custom OKLCH accent derivation.</li>
+          <li>SIL OFL open-source font schemes (Plus Jakarta Sans, Outfit, IBM Plex, Noto Sans).</li>
+          <li>Bundled Ant Design &amp; Material Symbols icons plus 5 on-demand Iconify packs.</li>
+        </ul>
+        <div class="mk-pillar-foot">
+          <div class="mk-swatches" aria-hidden="true">
+            <div class="mk-sw" style="background:#2251FF;" title="McKinsey"></div>
+            <div class="mk-sw" style="background:#CB2026;" title="Bain"></div>
+            <div class="mk-sw" style="background:#147B58;" title="BCG"></div>
+            <div class="mk-sw" style="background:#1D1D1F;" title="Apple"></div>
+            <div class="mk-sw" style="background:#6750A4;" title="Material 3"></div>
+            <div class="mk-sw" style="background:#A02337;" title="PolyU"></div>
+          </div>
+          <b>Colour guard</b> protects positive, negative, and warning hues during swaps.
+        </div>
+      </div>
+
+      <div class="mk-pillar">
+        <div class="mk-pillar-idx">03 · Clean Persistence</div>
+        <h3>Lossless Single-HTML Save</h3>
+        <p class="mk-pillar-lead">Exports strip every transient editor node and state class before writing the updated deck to disk.</p>
+        <ul class="mk-dash-list">
+          <li>In-place overwrite via <span class="mk-code-inline">POST /api/save/html</span> or File System Access API.</li>
+          <li>Concurrent <span class="mk-code-inline">Blob.stream()</span> gzip history embedded inside the file.</li>
+          <li>Session &amp; IndexedDB drafts keep edits across refreshes without polluting browse sessions.</li>
+        </ul>
+        <div class="mk-pillar-foot">
+          <div class="mk-micro-row"><span>Version History</span><span class="mk-micro-chip">Up to 12× gzip</span></div>
+          <b>6 ms roundtrip</b> verified on 1.1 MB payloads with zero stream deadlock.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>REGISTRIES: palettes.js · design-specs.js · font-schemes.js · deck-theme-colors.js</span>
+    <span class="mk-pg">05 / 08</span>
+  </div>
+</section>
+
+<!-- P06 · 15 Locales & Full Arabic RTL -->
+<section class="slide" data-t="P06" data-title="15 Locales & Arabic RTL">
+  <div class="mk-topbar">
+    <span><span class="mk-sec">05 · Internationalisation</span> &nbsp;|&nbsp; 15 BCP 47 Locales</span>
+    <span class="mk-tag">Full Arabic RTL</span>
+  </div>
+  <h2 class="mk-action-title">Translate every control across <em>15 locales</em> while keeping slide content strictly untouched</h2>
+  <p class="mk-lead">Automatic OS language matching with searchable native labels, centralised China-inclusive glossary naming, and complete CSS logical-property RTL mirroring.</p>
+
+  <div class="mk-body">
+    <div class="mk-split-p6">
+      <div>
+        <table class="mk-ledger">
+          <thead>
+            <tr><th>Group</th><th>#</th><th>Supported BCP 47 Locales &amp; Typography Rules</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mk-grp">Chinese</td>
+              <td class="mk-cnt">04</td>
+              <td class="mk-tags">zh-Hans-CN (大陆) · zh-Hans-SG (新加坡) · zh-Hant-TW (中國台灣) · zh-Hant-HK (中國香港・澳門)</td>
+            </tr>
+            <tr>
+              <td class="mk-grp">English</td>
+              <td class="mk-cnt">02</td>
+              <td class="mk-tags">en-US (default fallback) · en-GB (diff-only British spelling &amp; date order)</td>
+            </tr>
+            <tr>
+              <td class="mk-grp">European</td>
+              <td class="mk-cnt">06</td>
+              <td class="mk-tags">es · fr-FR (NBSP punctuation) · de-DE (hyphens) · pt-BR · ru-RU (3-form plural) · it-IT</td>
+            </tr>
+            <tr>
+              <td class="mk-grp">East Asia &amp; RTL</td>
+              <td class="mk-cnt">03</td>
+              <td class="mk-tags">ja-JP (です・ます) · ko-KR (해요체) · ar (العربية · full RTL, 6-form plural)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mk-plural-strip">
+          <div class="mk-plural-item">
+            <b>Russian · Intl.PluralRules</b>
+            1 слайд · 2 слайда · 5 слайдов<br>Zero hand-coded string suffixes.
+          </div>
+          <div class="mk-plural-item">
+            <b>Arabic · Intl.PluralRules</b>
+            0 لا شرائح · 1 شريحة واحدة · 2 شريحتان · 11 شريحة<br>Dates &amp; lists also via Intl.*.
+          </div>
+        </div>
+      </div>
+
+      <div class="mk-panel">
+        <div class="mk-panel-kicker">Verified UI Coverage</div>
+        <div class="mk-big-stat">473</div>
+        <div class="mk-big-sub">keys × 15 locales · 3 compiled JS packs · 0 missing</div>
+        <svg viewBox="0 0 280 148" width="100%" height="142" fill="none" aria-label="Arabic RTL chrome mirroring vs LTR slide stage isolation">
+          <rect x="2" y="4" width="276" height="140" rx="3" fill="#FFFFFF" stroke="#0B1626" stroke-width="1"/>
+          <text x="12" y="21" fill="#2251FF" font-family="Plus Jakarta Sans, sans-serif" font-size="7.8" font-weight="700" letter-spacing="0.6">HTML[DIR="RTL"] · CHROME MIRRORED</text>
+          <!-- Inspector left in RTL -->
+          <rect x="12" y="32" width="58" height="98" rx="2" fill="#ECF2F9" stroke="#D2DCE8" stroke-width="0.9"/>
+          <text x="41" y="78" text-anchor="middle" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="8.2" font-weight="700">Inspector</text>
+          <text x="41" y="92" text-anchor="middle" fill="#4C5E74" font-family="Plus Jakarta Sans, sans-serif" font-size="6.8" font-weight="700" letter-spacing="0.6">START</text>
+          <!-- Slide stage LTR isolated -->
+          <rect x="80" y="32" width="132" height="98" rx="2" fill="#051C2C" stroke="#2251FF" stroke-width="1.4"/>
+          <text x="146" y="68" text-anchor="middle" fill="#4FC3FF" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600">#FK-STAGE</text>
+          <text x="146" y="84" text-anchor="middle" fill="#F2F6FA" font-family="Plus Jakarta Sans, sans-serif" font-size="8.6" font-weight="700">dir="ltr" isolated</text>
+          <text x="146" y="99" text-anchor="middle" fill="#98AAC0" font-family="Plus Jakarta Sans, sans-serif" font-size="7.2">content untouched</text>
+          <!-- Slide rail right in RTL -->
+          <rect x="222" y="32" width="46" height="98" rx="2" fill="#ECF2F9" stroke="#D2DCE8" stroke-width="0.9"/>
+          <text x="245" y="78" text-anchor="middle" fill="#0B1626" font-family="Plus Jakarta Sans, sans-serif" font-size="8.2" font-weight="700">Slides</text>
+          <text x="245" y="92" text-anchor="middle" fill="#4C5E74" font-family="Plus Jakarta Sans, sans-serif" font-size="6.8" font-weight="700" letter-spacing="0.6">END</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>GLOSSARY: shell/locales/glossary.json · VERIFIED BY scripts/check-i18n.mjs</span>
+    <span class="mk-pg">06 / 08</span>
+  </div>
+</section>
+
+<!-- P07 · Dual-Shape Delivery & Vector PDF -->
+<section class="slide" data-t="P07" data-title="Dual-Shape & Vector PDF">
+  <div class="mk-topbar">
+    <span><span class="mk-sec">06 · Delivery &amp; Export</span> &nbsp;|&nbsp; Multi-Device &amp; Print</span>
+    <span class="mk-tag">Vector PDF</span>
+  </div>
+  <h2 class="mk-action-title">One offline file adapts from boardroom projection to <em>phone scroll</em> and searchable vector PDF</h2>
+  <p class="mk-lead">Desktop devices mount the interactive horizontal stage lazily; restricted containers and phones fall back cleanly to zero-JS vertical scrolling.</p>
+
+  <div class="mk-body">
+    <div class="mk-split-p7">
+      <div>
+        <div class="mk-panel-kicker">Measured Artifact Footprint &amp; Targets</div>
+        <div class="mk-bar-list">
+          <div class="mk-bar-row">
+            <div class="mk-bar-head">
+              <b>Desktop Interactive (Full Demo Build)</b>
+              <span>625.6 KB · ≥ 900 px</span>
+            </div>
+            <div class="mk-bar-track"><div class="mk-bar-fill" style="width: 100%;"></div></div>
+            <div class="mk-bar-note">Browse HUD, Tier A adaptive backdrop, visual editor, 15-locale picker, and local PDF export.</div>
+          </div>
+          <div class="mk-bar-row">
+            <div class="mk-bar-head">
+              <b>Feishu / Tencent Docs (--readonly)</b>
+              <span>167.6 KB / 450 KB gate</span>
+            </div>
+            <div class="mk-bar-track">
+              <div class="mk-bar-fill is-navy" style="width: 26.8%;"></div>
+              <div class="mk-gate-line" style="left: 71.9%;"><span class="mk-gate-lbl">450 KB limit</span></div>
+            </div>
+            <div class="mk-bar-note">Omits editor, registries, and PDF dictionary packs; 63% headroom below container limit.</div>
+          </div>
+          <div class="mk-bar-row">
+            <div class="mk-bar-head">
+              <b>Mobile Static Scroll Fallback</b>
+              <span>390×844 · zero JS</span>
+            </div>
+            <div class="mk-bar-track"><div class="mk-bar-fill is-cyan" style="width: 44%;"></div></div>
+            <div class="mk-bar-note">Pre-rendered <span class="mk-code-inline">#fkm-static</span> cards scaled cleanly via CSS zoom — readable where scripts are blocked.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mk-panel">
+        <div class="mk-panel-kicker">Vector PDF Export Panel</div>
+        <div style="font-size:15.5px;font-weight:700;letter-spacing:-0.012em;color:var(--ds-ink);">3-Segment Page Range</div>
+        <div class="mk-seg-demo" aria-hidden="true">
+          <div class="mk-seg is-on">All</div>
+          <div class="mk-seg">Current</div>
+          <div class="mk-seg">Custom</div>
+        </div>
+        <div class="mk-pdf-row">
+          <span>Output</span>
+          <span>True vector / selectable text PDF (16:9 default), never low-res screenshots.</span>
+        </div>
+        <div class="mk-pdf-row">
+          <span>Parser</span>
+          <span>Shared <span class="mk-code-inline">page-range.mjs</span> maps syntax like "1-5, 8-" to stable slide IDs.</span>
+        </div>
+        <div class="mk-pdf-row">
+          <span>Saving</span>
+          <span>Explicit <span class="mk-code-inline">showSaveFilePicker()</span> prompt — avoids silent download spam.</span>
+        </div>
+        <div class="mk-pdf-row">
+          <span>Headless CLI</span>
+          <span><span class="mk-code-inline">export-pdf-cli.mjs</span> renders exact ranges for automated CI pipelines.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>BUILD: scripts/build-feishu-adaptive.mjs · EXPORT: scripts/export/export-pdf-cli.mjs</span>
+    <span class="mk-pg">07 / 08</span>
+  </div>
+</section>
+
+<!-- P08 · Architecture, Boundaries & Quick Start -->
+<section class="slide mk-dark" data-t="P08" data-title="Architecture & Quick Start" data-ambient="silk-waves">
+  <div class="mk-grid-overlay" aria-hidden="true"></div>
+  <div class="mk-topbar">
+    <span><span class="mk-sec">07 · Verification &amp; Start</span> &nbsp;|&nbsp; Contract &amp; Boundaries</span>
+    <span class="mk-tag">v1.0.0 Ready</span>
+  </div>
+  <h2 class="mk-action-title">Frozen by contract, verified by <em>8 automated gates</em>, and ready in three commands</h2>
+  <p class="mk-lead">Every release enforces layout, i18n, RTL, M3 pill stability, concurrent gzip saving, and cross-format attachment checks before shipping.</p>
+
+  <div class="mk-body">
+    <div class="mk-split-p8">
+      <div>
+        <div class="mk-kicker">8 Automated Release Gates (npm test)</div>
+        <div class="mk-gate-grid">
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>check:i18n</span><em>15×473</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>check:docs-i18n</span><em>13 DOCS</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>test:fixture</span><em>6/6</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>test:hud</span><em>28/28</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>test:shell-ux</span><em>26/26</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>test:i18n-locales</span><em>20/20</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>test:attach</span><em>10/10</em></div>
+          <div class="mk-gate-item"><span class="mk-gate-left"><i class="mk-dot"></i>test:m3</span><em>5/5</em></div>
+        </div>
+        <div class="mk-tree">
+          <div><b>html-ppt-editor/</b></div>
+          <div>├─ <b>SKILL.md</b> &amp; 13 READMEs</div>
+          <div>├─ <b>examples/</b> &nbsp;Self-hosting 8-slide demo</div>
+          <div>├─ <b>shell/</b> &nbsp;&nbsp;&nbsp;&nbsp;Frozen HUD · editor · 15 locales</div>
+          <div>├─ <b>registries/</b> Palettes · specs · fonts · icons</div>
+          <div>└─ <b>scripts/</b> &nbsp;&nbsp;attach-shell · copy-chrome · export</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="mk-bound-box">
+          <h3>Honest Compatibility Boundaries</h3>
+          <p><b>Best fit:</b> Declarative HTML/CSS/SVG presentations — full drag, resize, text editing, palette migration, and vector PDF export.</p>
+          <p><b>Limited editability:</b> Pure &lt;canvas&gt; / WebGL slides or SPA bundles that hijack window.history support navigation, fullscreen, and PDF — not direct DOM text editing.</p>
+        </div>
+
+        <div class="mk-qs-box">
+          <div><span class="mk-cmt"># Install &amp; attach to any HTML deck</span></div>
+          <div><span class="mk-cmd">npm install</span></div>
+          <div><span class="mk-cmd">node scripts/attach-shell.mjs</span> --in deck.html --out out.html</div>
+          <div><span class="mk-cmd">npm run serve</span> -- --html examples/html-ppt-editor-demo.html --port 5225</div>
+        </div>
+
+        <div class="mk-license-line">
+          100% original self-hosted demo · zero third-party logos or raster photos.<br>
+          License: Source-Available (see LICENSE) · Layout inspiration: MIT (see NOTICE.md).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-foot">
+    <span>HTML PPT EDITOR · v1.0.0 · INDEPENDENT STANDALONE SKILL</span>
+    <span class="mk-pg">08 / 08</span>
+  </div>
+</section>
+
+</body>
+</html>

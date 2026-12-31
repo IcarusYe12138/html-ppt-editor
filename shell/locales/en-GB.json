@@ -1,0 +1,16 @@
+{
+  "design.editorial-serif.desc": "Warm paper-first research deck: serif display titles and generous white space.",
+  "design.material.desc": "Material 3 Expressive dynamic colour, type scale, shape and motion.",
+  "editor.alignHCenter": "Centre horizontally",
+  "editor.alignVCenter": "Centre vertically",
+  "editor.customized": "Customised",
+  "editor.palette": "Colour theme",
+  "editor.pickColor": "Pick colour",
+  "editor.styleComponentsSub": "Colours · fonts · icons · motion",
+  "editor.textAlignCenter": "Align centre",
+  "editor.textColor": "Text colour",
+  "history.accentChange": "Update accent colour",
+  "history.paletteChange": "Change colour theme",
+  "history.textColor": "Change text colour",
+  "toast.invalidHex": "Enter a 6-digit HEX colour, e.g. #415F91"
+}
